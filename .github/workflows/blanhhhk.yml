@@ -1,0 +1,8 @@
+      - name: Extract project ZIP on GitHub runner
+        working-directory: ${{ github.workspace }}
+         run: |
+          if [ ! -d "A9ServerCustom_v2.1" ] && [ -f "A9ServerCustom_v2_1_filtered_logs_v3.zip" ]; then
+          unzip -q A9ServerCustom_v2_1_filtered_logs_v3.zip
+          fi
+          ls -la
+          
