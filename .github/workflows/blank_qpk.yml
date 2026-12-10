@@ -1,0 +1,52 @@
+# name: Build A9ServerCustom APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: A9ServerCustom_v2.1
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle & generate wrapper
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
+      - name: Verify bundled a9emu.zip in assets
+        run: |
+          mkdir -p app/src/main/assets
+          # If a9emu.zip is placed at the repo root instead of assets/, copy it automatically:
+          if [ ! -f app/src/main/assets/a9emu.zip ] && [ -f ../a9emu.zip ]; then
+            cp ../a9emu.zip app/src/main/assets/a9emu.zip
+          fi
+          if [ ! -f app/src/main/assets/a9emu.zip ]; then
+            echo "ERROR: a9emu.zip not found in app/src/main/assets/ or repo root!"
+            exit 1
+          fi
+          ls -lh app/src/main/assets/a9emu.zip
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload built APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: A9ServerCustom-v2.1-debug-apk
+          path: A9ServerCustom_v2.1/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          
